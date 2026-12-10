@@ -1,7 +1,6 @@
 import os
 
 from codeocean import CodeOcean
-from codeocean.components import Permissions
 from codeocean.data_asset import (
     DataAsset,
     DataAssetParams,
@@ -10,6 +9,7 @@ from codeocean.data_asset import (
     FileURLs,
     Folder,
 )
+from codeocean.models.components import Permissions
 from mcp.server.fastmcp import FastMCP
 
 from codeocean_mcp_server.file_utils import MAX_FILE_CONTENT_LENGTH, FileContent, download_and_read_file
