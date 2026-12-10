@@ -214,6 +214,9 @@ is not used, and a request without a token is refused. The endpoint is `http://<
 An agent acting within a chat session can also pass `Agent-Session-Id: <session id>`; the server forwards it on
 every Code Ocean call made for that request, so Code Ocean tags the runs and data assets the session creates.
 
+A client can also pass `Space-ID: <space id>`; the server forwards it the same way, so every Code Ocean call made for
+that request acts in that space. Without it, calls act in Overview.
+
 ## Local Testing
 
 You can test the MCP server locally during development with [MCP Inspector](https://modelcontextprotocol.io/legacy/tools/inspector):
