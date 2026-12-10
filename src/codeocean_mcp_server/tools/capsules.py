@@ -9,7 +9,7 @@ from codeocean.capsule import (
     DataAssetAttachResults,
     GitSyncResults,
 )
-from codeocean.components import Permissions
+from codeocean.models.components import Permissions
 from mcp.server.fastmcp import FastMCP
 
 from codeocean_mcp_server.models import dataclass_to_pydantic
