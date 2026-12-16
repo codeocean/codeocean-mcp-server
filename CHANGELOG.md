@@ -1,6 +1,11 @@
 CHANGELOG
 =========
 
+## 0.16.0 (2026-12-16)
+
+- [#59](https://github.com/codeocean/codeocean-mcp-server/pull/59) feat: forward the Space-ID request header to Code Ocean
+- [#60](https://github.com/codeocean/codeocean-mcp-server/pull/60) fix: import Permissions from codeocean.models.components
+
 ## 0.15.1 (2026-11-23)
 
 - [#57](https://github.com/codeocean/codeocean-mcp-server/pull/57) fix: bump mcp to 1.30.x
