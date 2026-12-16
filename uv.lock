@@ -837,13 +837,17 @@ wheels = [
 
 [[package]]
 name = "codeocean"
-version = "0.18.0"
-source = { git = "https://github.com/codeocean/codeocean-sdk-python.git?rev=aqua-act-in-space-sc-206495#8b9a5de3565d40ac7a28b5bfaa00e98b72da5e32" }
+version = "0.19.0"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "backports-strenum", marker = "python_full_version < '3.11'" },
     { name = "dataclasses-json" },
     { name = "requests" },
     { name = "requests-toolbelt" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/65/07/ffb4d4aba3b25dc44b51d7fb2d3d8487eef96205f88f509908af434ab80d/codeocean-0.19.0.tar.gz", hash = "sha256:b3246ccb47b3a28aff76edf9a947f28ccda0eaeafaa37072db6ace7311072d5c", size = 25596, upload-time = "2026-12-16T16:52:00.841Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/13/66/a5552f147008a2a265e8fefb8076d36284b99bc83d4dc9826a6efa738f53/codeocean-0.19.0-py3-none-any.whl", hash = "sha256:b0f4a437fc2b97f60b34db94e79bccc92748d46bedb15a49ed83130b4440400f", size = 27306, upload-time = "2026-12-16T16:52:01.463Z" },
 ]
 
 [[package]]
@@ -870,7 +874,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "anyio", specifier = ">=4.5" },
-    { name = "codeocean", git = "https://github.com/codeocean/codeocean-sdk-python.git?rev=aqua-act-in-space-sc-206495" },
+    { name = "codeocean", specifier = ">=0.19.0,<0.20.0" },
     { name = "mcp", specifier = ">=1.30.0,<1.31.0" },
 ]
 
