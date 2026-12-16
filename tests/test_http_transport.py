@@ -1,6 +1,6 @@
 """End-to-end tests for the streamable-HTTP transport and its per-request credentials.
 
-A stub Code Ocean API echoes back the token and agent session it was called with, so each assertion
+A stub Code Ocean API echoes back the token, agent session and space it was called with, so each assertion
 follows them from the MCP request headers all the way to the outgoing API call.
 """
 
@@ -35,7 +35,8 @@ HELD_REQUEST_TIMEOUT = 60.0
 class _EchoTokenHandler(BaseHTTPRequestHandler):
     """Answer the custom metadata endpoint with the basic-auth user, which is the API token.
 
-    An 'Agent-Session-Id' header, when the call carries one, is echoed as a second category.
+    An 'Agent-Session-Id' header, then a 'Space-ID' header, are echoed as further categories when the call
+    carries them.
 
     A token named "slow-..." stands in for a tool that waits on Code Ocean: the handler reports that
     the request has arrived, then holds the response until the test releases it. Only a released
@@ -55,6 +56,8 @@ class _EchoTokenHandler(BaseHTTPRequestHandler):
         categories = [user]
         if agent_session_id := self.headers.get("Agent-Session-Id"):
             categories.append(agent_session_id)
+        if space_id := self.headers.get("Space-ID"):
+            categories.append(space_id)
         body = json.dumps({"categories": categories}).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
@@ -114,11 +117,17 @@ def _stdio_server(domain: str) -> StdioServerParameters:
 
 
 async def _call_get_custom_metadata(
-    url: str, token: str | None, scheme: str = "Bearer", agent_session_id: str | None = None
+    url: str,
+    token: str | None,
+    scheme: str = "Bearer",
+    agent_session_id: str | None = None,
+    space_id: str | None = None,
 ):
     headers = {"Authorization": f"{scheme} {token}"} if token else {}
     if agent_session_id:
         headers["Agent-Session-Id"] = agent_session_id
+    if space_id:
+        headers["Space-ID"] = space_id
     async with httpx.AsyncClient(headers=headers) as http_client:
         async with streamable_http_client(url, http_client=http_client) as (read_stream, write_stream, _):
             async with ClientSession(read_stream, write_stream) as session:
@@ -183,6 +192,23 @@ def test_agent_session_id_is_forwarded_per_request(http_server):
     first, second, none = asyncio.run(three())
     assert first.structuredContent["categories"] == ["alice-token", "session-1"]
     assert second.structuredContent["categories"] == ["alice-token", "session-2"]
+    assert none.structuredContent["categories"] == ["alice-token"]
+
+
+def test_space_id_is_forwarded_per_request(http_server):
+    """Each request forwards its own Space-ID header, and a request without one forwards none."""
+    url, _ = http_server
+
+    async def three():
+        return await asyncio.gather(
+            _call_get_custom_metadata(url, "alice-token", space_id="space-1"),
+            _call_get_custom_metadata(url, "alice-token", space_id="space-2"),
+            _call_get_custom_metadata(url, "alice-token"),
+        )
+
+    first, second, none = asyncio.run(three())
+    assert first.structuredContent["categories"] == ["alice-token", "space-1"]
+    assert second.structuredContent["categories"] == ["alice-token", "space-2"]
     assert none.structuredContent["categories"] == ["alice-token"]
 
 
