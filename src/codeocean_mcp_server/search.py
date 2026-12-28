@@ -51,6 +51,8 @@ class CompactCapsuleItem(BaseModel):
     s: str
     d: Optional[str] = None
     t: list[str]
+    st: str
+    r: Optional[str] = None
 
 
 class CompactDataAssetItem(BaseModel):
@@ -72,9 +74,12 @@ class SearchMeta(BaseModel):
 
 
 class CapsuleSearchResults(SearchMeta):
-    """Compact results: {items: [{id, n, s, d, t}], has_more, next_token, item_count}.
+    """Compact results: {items: [{id, n, s, d, t, st, r}], has_more, next_token, item_count}.
 
-    Item fields: id=id, n=name, s=slug, d=description (truncated), t=tags (limited).
+    Item fields: id=id, n=name, s=slug, d=description (truncated), t=tags (limited),
+      st=status (release | non_release), r=release_capsule (ID of its release, if any).
+    A release is a separate item, by default with the same name as its original. st tells
+      them apart; r on the original points to its release.
     Pagination: item_count returns the number of items in the current page.
       Use next_token for additional pages when has_more=true.
     Set include_field_names=true to add field_names with full labels.
@@ -82,7 +87,15 @@ class CapsuleSearchResults(SearchMeta):
     """
 
     items: list[CompactCapsuleItem]
-    FIELD_NAMES: ClassVar[dict[str, str]] = {"id": "id", "n": "name", "s": "slug", "d": "description", "t": "tags"}
+    FIELD_NAMES: ClassVar[dict[str, str]] = {
+        "id": "id",
+        "n": "name",
+        "s": "slug",
+        "d": "description",
+        "t": "tags",
+        "st": "status",
+        "r": "release_capsule",
+    }
 
     @classmethod
     def from_sdk_results(cls, sdk_results: Any, include_field_names: bool = False) -> "CapsuleSearchResults":
@@ -94,6 +107,8 @@ class CapsuleSearchResults(SearchMeta):
                 s=c.slug,
                 d=truncate_description(c.description),
                 t=limit_tags(c.tags),
+                st=c.status,
+                r=c.release_capsule,
             )
             for c in sdk_results.results
         ]

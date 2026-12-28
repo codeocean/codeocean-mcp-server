@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from typing import Optional
 
+from codeocean.capsule import CapsuleStatus
+
 from codeocean_mcp_server.search import (
     TAGS_TRUNCATION_MARKER,
     TRUNCATION_SUFFIX,
@@ -21,6 +23,8 @@ class _MockCapsule:
     slug: str
     description: Optional[str]
     tags: Optional[list[str]]
+    status: CapsuleStatus = CapsuleStatus.NonRelease
+    release_capsule: Optional[str] = None
 
 
 @dataclass
@@ -212,6 +216,24 @@ class TestCapsuleSearchResults:
         result = CapsuleSearchResults.from_sdk_results(sdk_results, include_field_names=True)
 
         assert result.field_names == CapsuleSearchResults.FIELD_NAMES
+
+    def test_release_fields(self):
+        """Status and release_capsule tell an original, its release and an unreleased capsule apart."""
+        common = {"slug": "slug", "description": None, "tags": None}
+        capsules = [
+            _MockCapsule(id="orig", name="Same Name", release_capsule="rel", **common),
+            _MockCapsule(id="rel", name="Same Name", status=CapsuleStatus.Release, **common),
+            _MockCapsule(id="unreleased", name="Other", **common),
+        ]
+        sdk_results = _MockCapsuleResults(results=capsules, has_more=False)
+
+        items = CapsuleSearchResults.from_sdk_results(sdk_results).model_dump(mode="json")["items"]
+
+        assert [(i["id"], i["st"], i["r"]) for i in items] == [
+            ("orig", "non_release", "rel"),
+            ("rel", "release", None),
+            ("unreleased", "non_release", None),
+        ]
 
     def test_serializable(self):
         """Result can be serialized to JSON."""
