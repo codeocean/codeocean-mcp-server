@@ -78,8 +78,8 @@ class CapsuleSearchResults(SearchMeta):
 
     Item fields: id=id, n=name, s=slug, d=description (truncated), t=tags (limited),
       st=status (release | non_release), r=release_capsule (ID of its release, if any).
-    A release is a separate item, by default with the same name as its original. st tells
-      them apart; r on the original points to its release.
+    A release is a separate item, by default with the same name as the capsule or pipeline
+      it was released from.
     Pagination: item_count returns the number of items in the current page.
       Use next_token for additional pages when has_more=true.
     Set include_field_names=true to add field_names with full labels.
