@@ -1,6 +1,10 @@
 CHANGELOG
 =========
 
+## 0.17.0 (2026-12-31)
+
+- [#62](https://github.com/codeocean/codeocean-mcp-server/pull/62) feat: return `status` and `release_capsule` in capsule and pipeline search
+
 ## 0.16.0 (2026-12-16)
 
 - [#59](https://github.com/codeocean/codeocean-mcp-server/pull/59) feat: forward the Space-ID request header to Code Ocean
